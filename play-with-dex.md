@@ -96,7 +96,12 @@ Please refer the client/transactions-api to see how to play with the dex chain. 
   ```
 
 
-Also, you can play with it by [polkadotjs](https://github.com/polkadot-js/apps) wallet frontend with:
+
+***Tips***: If you want to use it to connect your node with some other runtime modules. You need append additional types In `config.js/types` and replace `endPoint` url. This is nessusary if the runtime modules uses types not available in the base Substrate runtime.
+
+
+
+Of course you can play with it by [polkadotjs](https://github.com/polkadot-js/apps) wallet frontend with:
 
 ```bash
 git clone https://github.com/polkadot-js/apps
