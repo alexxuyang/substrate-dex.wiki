@@ -114,3 +114,63 @@ impl<T: Trait> Module<T> {
     }
 }
 ```
+
+## test case
+
+We need write some test code to ensure everything is ok. Basically there are five assertion method we can use
+
+- ```assert_ok!(some_method())``` says that ```some_method()``` will return variant Ok(()) of Result
+- ```assert_err!(some_method(), e)``` says that ```some_method()``` will return variant Err(E) of Result and the value of E is equal to e
+- ```assert_eq!(a, b)``` says that a is equal to b
+- ```assert_ne!(a, b)``` says that a is ***NOT*** equal to b
+- ```assert!(a)``` says that a is equal to true
+
+The first two assert macros are provide by substrate support package. The last three are provided by rust std
+
+### test code
+
+```Rust
+assert_ok!(TokenModule::issue(
+    Origin::signed(alice),
+    b"6688".to_vec(),
+    21000000
+));
+assert_eq!(TokenModule::owned_token_index(alice), 1);
+
+let token_hash = TokenModule::owned_token((alice, 0));
+assert!(token_hash.is_some());
+let token_hash = token_hash.unwrap();
+let token = TokenModule::token(token_hash);
+assert!(token.is_some());
+let token = token.unwrap();
+
+assert_eq!(TokenModule::balance_of((alice, token.hash)), 21000000);
+assert_eq!(TokenModule::free_balance_of((alice, token.hash)), 21000000);
+assert_eq!(TokenModule::freezed_balance_of((alice, token.hash)), 0);
+
+assert_ok!(TokenModule::transfer(
+    Origin::signed(alice),
+    token.hash,
+    bob,
+    100
+));
+assert_eq!(TokenModule::balance_of((alice, token.hash)), 20999900);
+assert_eq!(TokenModule::free_balance_of((alice, token.hash)), 20999900);
+assert_eq!(TokenModule::freezed_balance_of((alice, token.hash)), 0);
+assert_eq!(TokenModule::balance_of((bob, token.hash)), 100);
+assert_eq!(TokenModule::free_balance_of((bob, token.hash)), 100);
+assert_eq!(TokenModule::freezed_balance_of((bob, token.hash)), 0);
+
+assert_err!(
+    TokenModule::transfer(Origin::signed(bob), H256::from_low_u64_be(0), charlie, 101),
+    "no matching token found"
+);
+assert_err!(
+    TokenModule::transfer(Origin::signed(charlie), token.hash, bob, 101),
+    "sender does not have the token"
+);
+assert_err!(
+    TokenModule::transfer(Origin::signed(bob), token.hash, charlie, 101),
+    "sender does not have enough balance"
+);
+```
