@@ -11,7 +11,8 @@
       "installation.md",
       "play-with-dex.md",
       "token-module.md",
-      "exchange-logic.md"
+      "exchange-logic.md",
+      "trade-module.md"
     ]
   },
   "separator": ":-",
