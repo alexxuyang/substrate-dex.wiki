@@ -1,7 +1,5 @@
 ### Play with the dex
 
-Please refer the client/transactions-api to see how to play with the dex chain. You can:
-
 - issue the token
 
   ```javascript
